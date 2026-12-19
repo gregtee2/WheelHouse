@@ -1,0 +1,4 @@
+#!/bin/sh
+# Block commits that contain personal data (account numbers, tokens, local files).
+# Enable once per clone: git config core.hooksPath .githooks
+node scripts/check-private-data.js --staged || exit 1

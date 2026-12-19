@@ -103,9 +103,54 @@ const { tickerDataCache, optionPremiumCache, CACHE_TTL, getCacheKey, logCache } 
 // Parse JSON request bodies
 app.use(express.json({ limit: '50mb' }));  // Large limit for image uploads
 
-// CORS middleware
+// ============================================================================
+// LOCAL-ONLY SECURITY
+// WheelHouse is a single-machine app: the server binds to 127.0.0.1 and every
+// request must come from loopback with a localhost Host header. The Host check
+// blocks DNS-rebinding (a malicious website resolving its own domain to
+// 127.0.0.1 and talking to this server through the browser).
+// ============================================================================
+const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+
+function isLoopbackAddress(addr) {
+    return addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1';
+}
+
+function getHostname(hostHeader) {
+    if (!hostHeader) return '';
+    // IPv6 literal: [::1]:8888
+    if (hostHeader.startsWith('[')) {
+        const end = hostHeader.indexOf(']');
+        return end === -1 ? '' : hostHeader.slice(0, end + 1).toLowerCase();
+    }
+    return hostHeader.split(':')[0].toLowerCase();
+}
+
+function isLocalOrigin(origin) {
+    if (!origin) return false;
+    try {
+        const u = new URL(origin);
+        return (u.protocol === 'http:' || u.protocol === 'https:') && LOCAL_HOSTNAMES.has(u.hostname.toLowerCase());
+    } catch {
+        return false;
+    }
+}
+
 app.use((req, res, next) => {
-    res.setHeader('Access-Control-Allow-Origin', '*');
+    const remote = req.socket.remoteAddress || '';
+    const hostname = getHostname(req.headers.host);
+    const origin = req.headers.origin;
+
+    if (!isLoopbackAddress(remote) || !LOCAL_HOSTNAMES.has(hostname) || (origin && !isLocalOrigin(origin))) {
+        console.warn(`[SECURITY] Blocked non-local request: ${req.method} ${req.path} remote=${remote} host=${req.headers.host || ''} origin=${origin || ''}`);
+        return res.status(403).json({ error: 'WheelHouse only accepts requests from this computer' });
+    }
+
+    // Reflect only local origins (never '*')
+    if (origin) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Vary', 'Origin');
+    }
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     if (req.method === 'OPTIONS') {
@@ -182,6 +227,9 @@ autonomousRoutes.init({ AutonomousTrader: AutonomousTraderService, TraderDB: Tra
 app.use('/api/autonomous', autonomousRoutes);
 
 
+// Only these paths under the project root are served over HTTP
+const STATIC_ALLOWED_PREFIXES = ['css/', 'js/', 'docs/', 'images/', 'sounds/'];
+
 // Main request handler (converted to Express middleware)
 // Now only handles static file serving - all API routes moved to route modules
 const mainHandler = async (req, res, next) => {
@@ -193,14 +241,32 @@ const mainHandler = async (req, res, next) => {
             return next();
         }
     
-        // Static file serving
+        // Static file serving - allowlist only. Everything else in the project
+        // folder (.env, .secure-store, data/, wisdom.json, temp_*.json, .git, ...)
+        // must never be reachable over HTTP.
         let filePath = url.pathname;
         if (filePath === '/') filePath = '/index.html';
-        
-        const fullPath = path.join(__dirname, filePath);
+
+        let decodedPath;
+        try {
+            decodedPath = decodeURIComponent(filePath);
+        } catch {
+            res.writeHead(400, { 'Content-Type': 'text/plain' });
+            return res.end('Bad request');
+        }
+
+        const fullPath = path.resolve(__dirname, '.' + decodedPath);
+        const relPath = path.relative(__dirname, fullPath).split(path.sep).join('/');
+        const isAllowed = relPath === 'index.html' || STATIC_ALLOWED_PREFIXES.some(prefix => relPath.startsWith(prefix));
+
+        if (!isAllowed || relPath.includes('..') || path.isAbsolute(relPath)) {
+            res.writeHead(404, { 'Content-Type': 'text/plain' });
+            return res.end('File not found');
+        }
+
         const ext = path.extname(fullPath);
         const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-        
+
         try {
             const content = fs.readFileSync(fullPath);
             res.writeHead(200, { 'Content-Type': contentType });
@@ -262,7 +328,11 @@ const server = http.createServer(app);
 // Create Socket.IO server for real-time streaming
 const io = new SocketIOServer(server, {
     cors: {
-        origin: '*',
+        origin: (origin, callback) => {
+            // Allow same-origin (no Origin header) and localhost origins only
+            if (!origin || isLocalOrigin(origin)) return callback(null, true);
+            callback(new Error('Not allowed by CORS'));
+        },
         methods: ['GET', 'POST']
     }
 });
@@ -290,7 +360,7 @@ process.on('unhandledRejection', (reason, promise) => {
     console.error('[FATAL] Unhandled rejection:', reason);
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, '127.0.0.1', () => {
     const version = getLocalVersion();
     console.log(`
 ╔════════════════════════════════════════════════════╗

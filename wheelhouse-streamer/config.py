@@ -13,7 +13,7 @@ ENV_PATH = WHEELHOUSE_ROOT / '.env'
 TOKEN_PATH = Path(__file__).parent / 'schwab_token.json'
 
 # WebSocket settings
-LOCAL_WS_HOST = 'localhost'
+LOCAL_WS_HOST = '127.0.0.1'
 LOCAL_WS_PORT = 8889  # Port to broadcast to Node.js
 
 # Schwab API settings (loaded from .env)

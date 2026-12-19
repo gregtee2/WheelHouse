@@ -388,11 +388,11 @@ Runs an AI analysis on your filtered closed trades to find patterns, lessons, an
 
 ### What It Does
 
-Your personal trading rules are stored in `wisdom.json`. When the AI analyzes a trade, it uses **semantic search** to find the most relevant rules and injects them into the prompt.
+Your personal trading rules are stored in `data/wisdom.json` (gitignored — personal data never goes into the public repo). When the AI analyzes a trade, it uses **semantic search** to find the most relevant rules and injects them into the prompt.
 
 ### How It Works
 
-1. **Wisdom entries** are stored in `wisdom.json` with categories
+1. **Wisdom entries** are stored in `data/wisdom.json` with categories
 2. **Embeddings are generated** using `nomic-embed-text` model (Ollama)
 3. **When analyzing a trade**, the system builds a search query from position context
 4. **Semantic search** finds the most relevant wisdom entries
@@ -417,7 +417,7 @@ The "📚 Apply Wisdom" checkbox lets you compare:
 
 | File | Purpose |
 |------|---------|
-| `wisdom.json` | Your trading rules with embeddings |
+| `data/wisdom.json` | Your trading rules with embeddings (local only, gitignored) |
 | `server.js` | `searchWisdom()`, `/api/wisdom/*` endpoints |
 | `js/analysis.js` | Wisdom toggle checkbox |
 

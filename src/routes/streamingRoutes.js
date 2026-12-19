@@ -8,7 +8,7 @@
 const WebSocket = require('ws');
 
 // Configuration
-const STREAMER_HOST = process.env.STREAMER_HOST || 'localhost';
+const STREAMER_HOST = process.env.STREAMER_HOST || '127.0.0.1';
 const STREAMER_PORT = process.env.STREAMER_PORT || 8889;
 const RECONNECT_INTERVAL = 5000; // 5 seconds
 const HEALTH_CHECK_INTERVAL = 15000; // 15 seconds - check connection health

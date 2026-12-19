@@ -8,7 +8,8 @@
     "start:web": "node server.js",
     "dev": "electron . --dev",
     "pack": "electron-builder --dir",
-    "dist": "electron-builder"
+    "dist": "electron-builder",
+    "check:private": "node scripts/check-private-data.js"
   },
   "dependencies": {
     "better-sqlite3": "^12.6.2",

@@ -770,45 +770,7 @@ const PORT = process.env.PORT || 8888;
 
 ## 📊 Screenshots
 
-### Portfolio - Open Positions Dashboard
-![Portfolio](screencaps/01-portfolio.png)
-*Your main dashboard showing all open wheel positions at a glance. View DTE, premium collected, capital at risk, and live P&L across your entire portfolio.*
-
----
-
-### Positions - Live Tracking with CBOE Prices
-![Positions](screencaps/02-positions.png)
-*Detailed position view with real-time CBOE pricing. See current option prices, staleness indicators, unrealized P&L, and quick actions for rolling, closing, or analyzing each trade.*
-
----
-
-### Trading Challenges - Goal Tracking
-![Challenges](screencaps/03-challenges.png)
-*Create time-bound trading challenges (e.g., "$3K in January"). Track progress with the "To Go" stat, realized vs unrealized P&L, and only positions opened within the challenge period count for honest tracking.*
-
----
-
-### Options Pricing - Black-Scholes & Monte Carlo
-![Options](screencaps/04-options.png)
-*Calculate theoretical option prices using both Black-Scholes and Monte Carlo methods. View probability of profit, expected value, and risk/reward analysis before entering trades.*
-
----
-
-### P&L Analysis - Payoff Diagrams & Risk Visualization
-![P&L](screencaps/05-pnl.png)
-*Visual P&L analysis tools: payoff diagram at expiration, probability cone (1σ, 2σ, 3σ), break-even analysis, roll calculator, and an interactive P&L heat map showing profit/loss zones across stock price and days to expiry.*
-
----
-
-### Simulator - Monte Carlo Brownian Motion
-![Simulator](screencaps/06-simulator.png)
-*Run thousands of price path simulations to visualize probability distributions. See how often positions expire ITM vs OTM with configurable volatility and DTE parameters.*
-
----
-
-### Trade Metrics - Risk Analysis Panel
-![Trade Metrics](screencaps/07-trade-metrics.png)
-*Real-time risk assessment showing assignment probability, ROC, annualized returns, risk/reward ratio, win probability, Kelly criterion, and expected loss if assigned. The "Moderate Risk - WATCH" banner gives actionable guidance.*
+Screenshots are kept locally in `data/screenshots/` (gitignored) because they show real positions and account data. They are not part of the public repository.
 
 ---
 

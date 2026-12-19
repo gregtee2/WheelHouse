@@ -4,6 +4,21 @@
 const express = require('express');
 const router = express.Router();
 const https = require('https');
+
+// Defense in depth: this router exposes live brokerage tokens and order placement.
+// Only accept loopback connections with a localhost Host header, even if the
+// router is ever mounted without the global guard in server.js.
+router.use((req, res, next) => {
+    const remote = req.socket.remoteAddress || '';
+    const host = (req.headers.host || '').toLowerCase();
+    const isLoopback = remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1';
+    const isLocalHost = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
+    if (!isLoopback || !isLocalHost) {
+        console.warn(`[SECURITY] Blocked non-local Schwab API access: ${req.method} ${req.originalUrl} remote=${remote} host=${host}`);
+        return res.status(403).json({ error: 'Schwab API is only accessible from this computer' });
+    }
+    next();
+});
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');

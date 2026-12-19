@@ -396,7 +396,7 @@ async def connect_to_schwab():
         
         # Get access token from Node.js server (it handles OAuth)
         async with aiohttp.ClientSession() as session:
-            async with session.get('http://localhost:8888/api/schwab/streaming-token') as resp:
+            async with session.get('http://127.0.0.1:8888/api/schwab/streaming-token') as resp:
                 if resp.status != 200:
                     error_text = await resp.text()
                     print(f"[AUTH] Failed to get token: {resp.status} - {error_text}")

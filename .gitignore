@@ -20,6 +20,13 @@ node_modules/
 
 # Broker exports and transaction data
 examples/*.json
+temp_*.json
+
+# Personal trading rules and screenshots (moved to data/ - see data/README.md)
+wisdom.json
+screencaps/
+Options Tab.png
+images/Screenshot_*
 
 # Auto-save backup files
 *.wheelhouse.json

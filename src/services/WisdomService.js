@@ -10,7 +10,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const WISDOM_FILE = path.join(__dirname, '../../wisdom.json');
+// Personal trading rules live in data/ (gitignored) - never in tracked files
+const DATA_DIR = path.join(__dirname, '../../data');
+const WISDOM_FILE = path.join(DATA_DIR, 'wisdom.json');
 
 // ═══════════════════════════════════════════════════════════════════════════
 // WISDOM STORAGE
@@ -36,6 +38,7 @@ function loadWisdom() {
  * @param {Object} data - Wisdom data to save
  */
 function saveWisdom(data) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
     fs.writeFileSync(WISDOM_FILE, JSON.stringify(data, null, 2));
 }
 
